@@ -106,13 +106,29 @@ fn git(repo: &std::path::Path, args: &[&str]) -> String {
 }
 
 async fn ready_project(h: &Harness) -> String {
+    let repo = h.home.path().join("fixture");
+    std::fs::create_dir(&repo).unwrap();
+    git(&repo, &["init", "--initial-branch=main"]);
+    git(
+        &repo,
+        &[
+            "-c",
+            "user.name=Quark Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "Initial commit",
+        ],
+    );
     let (status, created) = call(
         &h.app,
         "POST",
         "/v1/projects",
         Some(json!({
             "name": "Quark",
-            "repos": [{"url": "https://github.com/quark-systems/quark.git"}],
+            "repos": [{"url": repo}],
             "agent_config": {"harness": "claude-code"}
         })),
     )
